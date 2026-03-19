@@ -1,0 +1,102 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Amazon Redshift Serverless Namespace + Workgroup ONLY.
+  CloudFormation schema-safe (no unsupported attributes).
+  Trial-credit friendly. Ready to deploy.
+
+Parameters:
+  NamespaceName:
+    Description: Redshift Serverless namespace name (lowercase letters, numbers, hyphens; 3-64 chars).
+    Type: String
+    AllowedPattern: '^[a-z0-9-]{3,64}$'
+
+  WorkgroupName:
+    Description: Redshift Serverless workgroup name (lowercase letters, numbers, hyphens; 3-64 chars).
+    Type: String
+    AllowedPattern: '^[a-z0-9-]{3,64}$'
+
+  DbName:
+    Description: Initial database name. Default is dev.
+    Type: String
+    Default: dev
+
+  AdminUsername:
+    Description: Admin username for the initial database in the namespace.
+    Type: String
+    AllowedPattern: '^[a-zA-Z][a-zA-Z_0-9+.@-]*$'
+
+  AdminPassword:
+    Description: Admin password for the initial database in the namespace.
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    MaxLength: 64
+    AllowedPattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[^\x00-\x20\x22\x27\x2f\x40\x5c\x7f-\uffff]+'
+
+  SubnetIdsCsv:
+    Description: OPTIONAL. Comma-separated subnet IDs for the workgroup. If not specified, default subnets for the deployment region will be used.
+    Type: String
+    Default: ''
+
+  SecurityGroupIdsCsv:
+    Description: OPTIONAL. Comma-separated security group IDs for the workgroup. If not specified, default SG for the deployment region will be used.
+    Type: String
+    Default: ''
+
+  BaseCapacity:
+    Description: Base capacity for the workgroup. Default is 4. Min values is 4.
+    Type: Number
+    Default: 4
+    MinValue: 4
+
+  MaxCapacity:
+    Description: Max capacity for the workgroup. Default is 4. Min values is 4.
+    Type: Number
+    Default: 4
+    MinValue: 4
+
+Conditions:
+  HasCustomNetwork: !And
+    - !Not [ !Equals [ !Ref SubnetIdsCsv, '' ] ]
+    - !Not [ !Equals [ !Ref SecurityGroupIdsCsv, '' ] ]
+
+Resources:
+  RedshiftNamespace:
+    Type: AWS::RedshiftServerless::Namespace
+    Properties:
+      NamespaceName: !Ref NamespaceName
+      DbName: !Ref DbName
+      AdminUsername: !Ref AdminUsername
+      ManageAdminPassword: false
+      AdminUserPassword: !Ref AdminPassword
+
+  RedshiftWorkgroup:
+    Type: AWS::RedshiftServerless::Workgroup
+    Properties:
+      WorkgroupName: !Ref WorkgroupName
+      NamespaceName: !Ref RedshiftNamespace
+      BaseCapacity: !Ref BaseCapacity
+      MaxCapacity: !Ref MaxCapacity
+      TrackName: current
+      SecurityGroupIds: !If
+        - HasCustomNetwork
+        - !Split [ ",", !Ref SecurityGroupIdsCsv ]
+        - !Ref AWS::NoValue
+      SubnetIds: !If
+        - HasCustomNetwork
+        - !Split [ ",", !Ref SubnetIdsCsv ]
+        - !Ref AWS::NoValue
+
+Outputs:
+  DeployedRegion:
+    Description: AWS region where the stack is deployed.
+    Value: !Ref AWS::Region
+
+  NamespaceName:
+    Description: Redshift Serverless namespace name.
+    Value: !Ref RedshiftNamespace
+
+  WorkgroupName:
+    Description: Redshift Serverless workgroup name.
+    Value: !Ref RedshiftWorkgroup
+

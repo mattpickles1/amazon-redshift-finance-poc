@@ -1,0 +1,97 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "DiscoverServerlessWorkgroupsForConsole",
+			"Effect": "Allow",
+			"Action": [
+				"redshift-serverless:ListWorkgroups",
+				"redshift-serverless:ListNamespaces",
+				"redshift-serverless:GetWorkgroup",
+				"redshift-serverless:GetNamespace",
+				"redshift-serverless:ListRecoveryPoints",
+				"redshift-serverless:ListSnapshots",
+				"redshift:DescribeEvents",
+				"redshift:DescribeClusters",
+				"redshift-serverless:DescribeOneTimeCredit",
+				"redshift-serverless:ListTracks"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "GetTemporaryDbCredentialsForApprovedWorkgroups",
+			"Effect": "Allow",
+			"Action": "redshift-serverless:GetCredentials",
+			"Resource": "arn:aws:redshift-serverless:{AWS_REGION}:{AWS_ACCOUNT}:*"
+		},
+		{
+			"Sid": "RunQueriesViaRedshiftDataAPI",
+			"Effect": "Allow",
+			"Action": [
+				"redshift-data:ExecuteStatement",
+				"redshift-data:BatchExecuteStatement",
+				"redshift-data:CancelStatement",
+				"redshift-data:DescribeStatement",
+				"redshift-data:GetStatementResult",
+				"redshift-data:ListStatements",
+				"redshift-data:ListDatabases",
+				"redshift-data:ListSchemas",
+				"redshift-data:ListTables",
+				"redshift-data:DescribeTable"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "SavedQueriesChartsAndNotebooksOwnOnly",
+			"Effect": "Allow",
+			"Action": [
+				"sqlworkbench:CreateSavedQuery",
+				"sqlworkbench:GetSavedQuery",
+				"sqlworkbench:UpdateSavedQuery",
+				"sqlworkbench:DeleteSavedQuery",
+				"sqlworkbench:ListSavedQueryVersions",
+				"sqlworkbench:CreateChart",
+				"sqlworkbench:GetChart",
+				"sqlworkbench:UpdateChart",
+				"sqlworkbench:DeleteChart",
+				"sqlworkbench:CreateNotebook",
+				"sqlworkbench:GetNotebook",
+				"sqlworkbench:ListNotebooks",
+				"sqlworkbench:UpdateNotebook",
+				"sqlworkbench:DeleteNotebook",
+				"sqlworkbench:ExportNotebook"
+			],
+			"Resource": [
+				"arn:aws:sqlworkbench:{AWS_REGION}:{AWS_ACCOUNT}:query/*",
+				"arn:aws:sqlworkbench:{AWS_REGION}:{AWS_ACCOUNT}:chart/*",
+				"arn:aws:sqlworkbench:{AWS_REGION}:{AWS_ACCOUNT}:notebook/*"
+			]
+		},
+		{
+			"Sid": "RequireTagsOnCreateForFinanceAssets",
+			"Effect": "Allow",
+			"Action": [
+				"sqlworkbench:CreateConnection",
+				"sqlworkbench:CreateSavedQuery",
+				"sqlworkbench:CreateChart",
+				"sqlworkbench:CreateNotebook"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "TaggingForQueryEditorResources",
+			"Effect": "Allow",
+			"Action": [
+				"sqlworkbench:TagResource",
+				"sqlworkbench:UntagResource",
+				"sqlworkbench:ListTagsForResource"
+			],
+			"Resource": [
+				"arn:aws:sqlworkbench:{AWS_REGION}:{AWS_ACCOUNT}:connection/*",
+				"arn:aws:sqlworkbench:{AWS_REGION}:{AWS_ACCOUNT}:query/*",
+				"arn:aws:sqlworkbench:{AWS_REGION}:{AWS_ACCOUNT}:chart/*",
+				"arn:aws:sqlworkbench:{AWS_REGION}:{AWS_ACCOUNT}:notebook/*"
+			]
+		}
+	]
+}
